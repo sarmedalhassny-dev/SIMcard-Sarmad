@@ -1,0 +1,307 @@
+@page
+@model IndexModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Zain SIM Tracker";
+    var culture = CultureInfo.InvariantCulture;
+}
+
+<div class="app">
+    <aside class="sidebar">
+        <div class="brand">
+            <img class="brand-logo" src="~/images/ahss1.png" alt="AHS S1 logo" asp-append-version="true" />
+            <div class="brand-title">Zain SIM Tracker</div>
+            <div class="brand-sub">Inventory • Renewals • Alerts</div>
+            <div class="brand-credit">© 2026 Design by Sarmed Alhussiny</div>
+        </div>
+
+        <section class="panel">
+            <header class="panel-header">
+                <h3>Quick Search</h3>
+                <span class="panel-hint">MSISDN, owner, location...</span>
+            </header>
+            <form method="get" class="stack">
+                <input type="hidden" name="status" value="@Model.Status" />
+                <input class="input" type="text" name="q" value="@Model.Q" placeholder="Search by number, owner, or location" />
+                <div class="actions">
+                    <button type="submit" class="btn primary">Search</button>
+                    <a class="btn ghost" asp-page="/Index">Clear</a>
+                </div>
+                <p class="hint">Search supports numbers or text.</p>
+            </form>
+        </section>
+
+        <section class="panel">
+            <header class="panel-header">
+                <h3>Add / Update SIM</h3>
+                <span class="panel-hint">Saved directly to the database</span>
+            </header>
+            <form method="post" asp-page-handler="SaveSim" class="stack" id="sim-form">
+                <input type="hidden" name="q" value="@Model.Q" />
+                <input type="hidden" name="status" value="@Model.Status" />
+                <input class="input ltr" type="text" name="Sim.Msisdn" value="@Model.Sim.Msisdn" placeholder="MSISDN" inputmode="numeric" />
+                <input class="input" type="text" name="Sim.OwnerName" value="@Model.Sim.OwnerName" placeholder="Owner name" />
+                <input class="input" type="text" name="Sim.WorkLocation" value="@Model.Sim.WorkLocation" placeholder="Work location" />
+                <input class="input" type="text" name="Sim.ServiceType" value="@Model.Sim.ServiceType" placeholder="Service type" />
+                <div class="row">
+                    <input class="input ltr" type="number" name="Sim.SubscriptionValue" value="@(Model.Sim.SubscriptionValue?.ToString("0.##", culture) ?? "")" placeholder="Monthly value" min="0" step="1000" />
+                    <input class="input ltr" type="number" name="Sim.SubscriptionDuration" value="@(Model.Sim.SubscriptionDuration?.ToString(culture) ?? "")" placeholder="Duration (months)" min="0" step="1" />
+                </div>
+                <select class="input" name="Sim.Status">
+                    @foreach (var status in Model.StatusOptions)
+                    {
+                        <option value="@status" selected="@(status == Model.CurrentStatus)">@status</option>
+                    }
+                </select>
+                <textarea class="input" name="Sim.Notes" rows="3" placeholder="Notes">@Model.Sim.Notes</textarea>
+                <div class="actions">
+                    <button type="submit" class="btn primary">Save / Update</button>
+                    <button type="button" class="btn ghost" id="clear-form">Reset</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel">
+            <header class="panel-header">
+                <h3>Add Renewal</h3>
+                <span class="panel-hint">Record renewal history</span>
+            </header>
+            <form method="post" asp-page-handler="AddRenewal" class="stack">
+                <input type="hidden" name="q" value="@Model.Q" />
+                <input type="hidden" name="status" value="@Model.Status" />
+                <input class="input ltr" type="text" name="Renewal.Msisdn" value="@Model.Renewal.Msisdn" placeholder="MSISDN" inputmode="numeric" />
+                <input class="input" type="text" name="Renewal.ServiceType" value="@Model.Renewal.ServiceType" placeholder="Service type" />
+                <div class="row">
+                    <input class="input ltr" type="number" name="Renewal.SubscriptionValue" value="@(Model.Renewal.SubscriptionValue?.ToString("0.##", culture) ?? "")" placeholder="Value" min="0" step="1000" />
+                    <input class="input ltr" type="number" name="Renewal.SubscriptionDuration" value="@(Model.Renewal.SubscriptionDuration?.ToString(culture) ?? "")" placeholder="Duration (months)" min="0" step="1" />
+                </div>
+                <input class="input ltr" type="date" name="Renewal.RenewalDate" value="@(Model.Renewal.RenewalDate?.ToString("yyyy-MM-dd", culture) ?? Model.TodayDate)" />
+                <button type="submit" class="btn primary">Add Renewal</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <header class="panel-header">
+                <h3>Excel Import / Export</h3>
+                <span class="panel-hint">Supports Arabic and English headers</span>
+            </header>
+            <form method="post" asp-page-handler="ImportInventory" enctype="multipart/form-data" class="stack">
+                <input type="hidden" name="q" value="@Model.Q" />
+                <input type="hidden" name="status" value="@Model.Status" />
+                <input class="input" type="file" name="inventoryFile" accept=".xlsx,.xls" />
+                <button type="submit" class="btn primary">Import Inventory</button>
+                <p class="hint">Inventory columns: MSISDN, OwnerName, WorkLocation, ServiceType, SubscriptionValue, SubscriptionDuration, Status, Notes, DateAdded</p>
+            </form>
+            <form method="post" asp-page-handler="ImportRenewals" enctype="multipart/form-data" class="stack">
+                <input type="hidden" name="q" value="@Model.Q" />
+                <input type="hidden" name="status" value="@Model.Status" />
+                <input class="input" type="file" name="renewalsFile" accept=".xlsx,.xls" />
+                <button type="submit" class="btn primary">Import Renewals</button>
+                <p class="hint">Renewals columns: MSISDN, ServiceType, SubscriptionValue, SubscriptionDuration, RenewalDate</p>
+            </form>
+            <form method="post" asp-page-handler="Export" class="stack">
+                <input type="hidden" name="q" value="@Model.Q" />
+                <input type="hidden" name="status" value="@Model.Status" />
+                <button type="submit" class="btn ghost">Export Excel</button>
+                <p class="hint">Export uses the current filter/search.</p>
+            </form>
+        </section>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <div class="title">Dashboard</div>
+                <div class="subtitle">Overview of SIMs and renewals</div>
+            </div>
+            <div class="status">Last refresh: <span class="ltr">@Model.LastRefresh</span></div>
+        </header>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Flash))
+        {
+            <div class="flash">@Model.Flash</div>
+        }
+
+        <section class="stats">
+            <a class="stat-card clickable @(string.IsNullOrWhiteSpace(Model.Status) ? "active" : "")" asp-page="/Index">
+                <div class="stat-label">Total SIMs</div>
+                <div class="stat-value">@Model.Stats.TotalSims.ToString("N0", culture)</div>
+            </a>
+            <a class="stat-card clickable @(string.Equals(Model.Status, "active", StringComparison.OrdinalIgnoreCase) ? "active" : "")" asp-page="/Index" asp-route-status="active">
+                <div class="stat-label">Active SIMs</div>
+                <div class="stat-value">@Model.Stats.ActiveSims.ToString("N0", culture)</div>
+            </a>
+            <a class="stat-card clickable @(string.Equals(Model.Status, "inactive", StringComparison.OrdinalIgnoreCase) ? "active" : "")" asp-page="/Index" asp-route-status="inactive">
+                <div class="stat-label">Inactive / Stopped</div>
+                <div class="stat-value">@Model.Stats.InactiveSims.ToString("N0", culture)</div>
+            </a>
+            <div class="stat-card">
+                <div class="stat-label">Monthly Total (IQD)</div>
+                <div class="stat-value">@Model.Stats.MonthlyTotal.ToString("N0", culture)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Renewals This Month</div>
+                <div class="stat-value">@Model.Stats.RenewalsThisMonth.ToString("N0", culture)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Alerts This Month</div>
+                <div class="stat-value">@Model.Stats.AlertsThisMonth.ToString("N0", culture)</div>
+            </div>
+        </section>
+
+        <section class="tabs" data-tab="@Model.ActiveTab">
+            <div class="tab-buttons">
+                <button type="button" class="tab active" data-tab="inventory">Inventory</button>
+                <button type="button" class="tab" data-tab="renewals">Renewals</button>
+                <button type="button" class="tab" data-tab="alerts">Alerts</button>
+            </div>
+
+            <div class="tab-panels">
+                <div class="tab-panel active" id="inventory">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>MSISDN</th>
+                                <th>Owner</th>
+                                <th>Location</th>
+                                <th>Service</th>
+                                <th>Value</th>
+                                <th>Duration</th>
+                                <th>Status</th>
+                                <th>Notes</th>
+                                <th>Date Added</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Sims.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="11" class="empty">No data.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                var index = 1;
+                                foreach (var sim in Model.Sims)
+                                {
+                                    <tr>
+                                        <td>@index</td>
+                                        <td class="ltr">@sim.Msisdn</td>
+                                        <td>@sim.OwnerName</td>
+                                        <td>@sim.WorkLocation</td>
+                                        <td>@sim.ServiceType</td>
+                                        <td class="ltr">@sim.SubscriptionValue.ToString("N0", culture)</td>
+                                        <td class="ltr">@sim.SubscriptionDuration</td>
+                                        <td><span class="badge">@sim.Status</span></td>
+                                        <td>@sim.Notes</td>
+                                        <td class="ltr">@sim.DateAdded</td>
+                                        <td class="actions-cell">
+                                            <button type="button"
+                                                    class="btn subtle"
+                                                    data-edit-sim
+                                                    data-msisdn="@sim.Msisdn"
+                                                    data-owner="@sim.OwnerName"
+                                                    data-location="@sim.WorkLocation"
+                                                    data-service="@sim.ServiceType"
+                                                    data-value="@sim.SubscriptionValue.ToString("0.##", culture)"
+                                                    data-duration="@sim.SubscriptionDuration"
+                                                    data-status="@sim.Status"
+                                                    data-notes="@sim.Notes">
+                                                Edit
+                                            </button>
+                                            <form method="post" asp-page-handler="DeleteSim" class="inline-form">
+                                                <input type="hidden" name="msisdn" value="@sim.Msisdn" />
+                                                <input type="hidden" name="q" value="@Model.Q" />
+                                                <input type="hidden" name="status" value="@Model.Status" />
+                                                <button type="submit" class="btn danger" data-confirm="Delete this SIM and its renewals?">Delete</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    index++;
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="tab-panel" id="renewals">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>MSISDN</th>
+                                <th>Service</th>
+                                <th>Value</th>
+                                <th>Duration</th>
+                                <th>Renewal Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Renewals.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="6" class="empty">No renewals.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                var index = 1;
+                                foreach (var renewal in Model.Renewals)
+                                {
+                                    <tr>
+                                        <td>@index</td>
+                                        <td class="ltr">@renewal.Msisdn</td>
+                                        <td>@renewal.ServiceType</td>
+                                        <td class="ltr">@renewal.SubscriptionValue.ToString("N0", culture)</td>
+                                        <td class="ltr">@renewal.SubscriptionDuration</td>
+                                        <td class="ltr">@renewal.RenewalDate.ToString("yyyy-MM-dd", culture)</td>
+                                    </tr>
+                                    index++;
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="tab-panel" id="alerts">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>MSISDN</th>
+                                <th>Month</th>
+                                <th>Renewal Count</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Alerts.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="5" class="empty">No alerts.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                var index = 1;
+                                foreach (var alert in Model.Alerts)
+                                {
+                                    <tr>
+                                        <td>@index</td>
+                                        <td class="ltr">@alert.Msisdn</td>
+                                        <td class="ltr">@alert.Month</td>
+                                        <td class="ltr">@alert.RenewalCount</td>
+                                        <td class="ltr">@alert.TotalValue.ToString("N0", culture)</td>
+                                    </tr>
+                                    index++;
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>

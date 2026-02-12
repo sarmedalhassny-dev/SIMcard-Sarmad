@@ -1,0 +1,26 @@
+# .NET build artifacts
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Local data
+**/App_Data/
+*.db
+*.db-shm
+*.db-wal
+
+# NuGet packages
+**/packages/
+*.nupkg
+*.snupkg
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Release archive
+ZainSimTracker_Release.zip
