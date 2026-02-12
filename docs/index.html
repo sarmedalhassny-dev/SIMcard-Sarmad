@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zain SIM Tracker | Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/site.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <img class="brand-logo" src="assets/ahss1.png" alt="AHS S1 logo" />
+        <div class="brand-title">Zain SIM Tracker</div>
+        <div class="brand-sub">Inventory • Renewals • Alerts</div>
+        <div class="brand-credit">© 2026 Design by Sarmed Alhussiny</div>
+      </div>
+
+      <section class="panel">
+        <header class="panel-header">
+          <h3>Quick Search</h3>
+          <span class="panel-hint">MSISDN, owner, location...</span>
+        </header>
+        <div class="stack">
+          <input class="input" type="text" placeholder="Search by number, owner, or location" />
+          <div class="actions">
+            <button class="btn primary">Search</button>
+            <button class="btn ghost">Clear</button>
+          </div>
+          <p class="hint">Demo page (no live search).</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <header class="panel-header">
+          <h3>Add / Update SIM</h3>
+          <span class="panel-hint">Saved directly to the database</span>
+        </header>
+        <div class="stack">
+          <input class="input ltr" type="text" placeholder="MSISDN" />
+          <input class="input" type="text" placeholder="Owner name" />
+          <input class="input" type="text" placeholder="Work location" />
+          <input class="input" type="text" placeholder="Service type" />
+          <div class="row">
+            <input class="input ltr" type="number" placeholder="Monthly value" />
+            <input class="input ltr" type="number" placeholder="Duration (months)" />
+          </div>
+          <select class="input">
+            <option>Active</option>
+            <option>Stopped</option>
+            <option>Disabled</option>
+          </select>
+          <textarea class="input" rows="3" placeholder="Notes"></textarea>
+          <div class="actions">
+            <button class="btn primary">Save / Update</button>
+            <button class="btn ghost">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <header class="panel-header">
+          <h3>Excel Import / Export</h3>
+          <span class="panel-hint">Demo only</span>
+        </header>
+        <div class="stack">
+          <input class="input" type="file" />
+          <button class="btn primary">Import Inventory</button>
+          <button class="btn primary">Import Renewals</button>
+          <button class="btn ghost">Export Excel</button>
+        </div>
+      </section>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="title">Dashboard</div>
+          <div class="subtitle">Overview of SIMs and renewals</div>
+        </div>
+        <div class="status">Last refresh: 2026-02-12 10:45</div>
+      </header>
+
+      <section class="stats">
+        <div class="stat-card">
+          <div class="stat-label">Total SIMs</div>
+          <div class="stat-value">381</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Active SIMs</div>
+          <div class="stat-value">337</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Inactive / Stopped</div>
+          <div class="stat-value">44</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Monthly Total (IQD)</div>
+          <div class="stat-value">7,285,161</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Renewals This Month</div>
+          <div class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Alerts This Month</div>
+          <div class="stat-value">0</div>
+        </div>
+      </section>
+
+      <section class="tabs">
+        <div class="tab-buttons">
+          <button type="button" class="tab active" data-tab="inventory">Inventory</button>
+          <button type="button" class="tab" data-tab="renewals">Renewals</button>
+          <button type="button" class="tab" data-tab="alerts">Alerts</button>
+        </div>
+
+        <div class="tab-panels">
+          <div class="tab-panel active" id="inventory">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>MSISDN</th>
+                  <th>Owner</th>
+                  <th>Location</th>
+                  <th>Service</th>
+                  <th>Value</th>
+                  <th>Duration</th>
+                  <th>Status</th>
+                  <th>Notes</th>
+                  <th>Date Added</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1</td>
+                  <td class="ltr">07801371659</td>
+                  <td>James COO</td>
+                  <td>HQ</td>
+                  <td>Data</td>
+                  <td class="ltr">110,000</td>
+                  <td class="ltr">1</td>
+                  <td><span class="badge">Active</span></td>
+                  <td>—</td>
+                  <td class="ltr">2026-02-07</td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td class="ltr">07809516051</td>
+                  <td>Baghdad WK</td>
+                  <td>HQ</td>
+                  <td>Voice</td>
+                  <td class="ltr">45,000</td>
+                  <td class="ltr">1</td>
+                  <td><span class="badge">Active</span></td>
+                  <td>—</td>
+                  <td class="ltr">2026-02-07</td>
+                </tr>
+                <tr>
+                  <td>3</td>
+                  <td class="ltr">07809516070</td>
+                  <td>TL-W10</td>
+                  <td>Basra</td>
+                  <td>Data</td>
+                  <td class="ltr">13,548</td>
+                  <td class="ltr">1</td>
+                  <td><span class="badge">Stopped</span></td>
+                  <td>—</td>
+                  <td class="ltr">2026-02-07</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="tab-panel" id="renewals">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>MSISDN</th>
+                  <th>Service</th>
+                  <th>Value</th>
+                  <th>Duration</th>
+                  <th>Renewal Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td colspan="6" class="empty">No renewals.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="tab-panel" id="alerts">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>MSISDN</th>
+                  <th>Month</th>
+                  <th>Renewal Count</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td colspan="5" class="empty">No alerts.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const tabs = Array.from(document.querySelectorAll('.tab'));
+    const panels = Array.from(document.querySelectorAll('.tab-panel'));
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        tabs.forEach((t) => t.classList.toggle('active', t === tab));
+        panels.forEach((p) => p.classList.toggle('active', p.id === tab.dataset.tab));
+      });
+    });
+  </script>
+</body>
+</html>
